@@ -1,5 +1,11 @@
 # IncidentAI — repositorio inicial v1.2
-Proyecto final SCM I. Gestión de incidencias tecnológicas con IA local, desarrollado por tres integrantes. Entrega: 12/12/2026.
+IncidentAI es una aplicación web de gestión de incidencias informáticas asistida por inteligencia artificial local. Permite registrar, consultar, clasificar y gestionar problemas tecnológicos, generando posibles causas y recomendaciones mediante el modelo Qwen3.5-4B ejecutado con Ollama.
+
+El proyecto utiliza HTML, CSS y JavaScript para el frontend, Python con FastAPI para el backend y PostgreSQL para la persistencia de datos.
+
+Su infraestructura está contenerizada mediante Docker y Docker Compose, incorporando un pipeline CI/CD con GitHub Actions para automatizar las pruebas, construcción, publicación y despliegue de imágenes Docker.
+
+Desarrollado como proyecto final de la asignatura Gestión de Configuración de Software (SCM I).
 
 ## Arquitectura
 Cuatro imágenes propias: frontend (Nginx + HTML/CSS/JS), backend (FastAPI), database (PostgreSQL 16 con configuración UTC), ai (Ollama + Modelfile). Cinco contenedores: frontend, backend, db, ollama y ai-init (temporal, reutiliza imagen ai). Qwen3.5-4B Q4_K_M se descarga una vez y se prepara como `incidentai-qwen:local`; los pesos quedan en `ollama_data`. El puerto web se publica solo en localhost; los demás servicios son internos.
