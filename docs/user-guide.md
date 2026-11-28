@@ -1,0 +1,2 @@
+# Guía de usuario (borrador)
+Abrir http://localhost:8000 tras el arranque. Registrar título y descripción; consultar lista; pulsar Analizar con IA y revisar categoría, prioridad, resumen, causa y solución. No ejecutar recomendaciones sin verificarlas. Si IA falla después de iniciar, reintentar; los datos permanecen en PostgreSQL. Cambiar estado y eliminar son funcionalidades pendientes. /docs muestra Swagger a través de Nginx.

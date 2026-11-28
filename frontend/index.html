@@ -1,0 +1,5 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IncidentAI</title><link rel="stylesheet" href="/css/styles.css"><script src="/js/app.js" defer></script></head>
+<body><main><header><p class="eyebrow">SCM I / PROTOTIPO</p><h1>IncidentAI</h1><p>Centro de incidencias tecnológicas con IA local.</p><p id="health" role="status">Comprobando servicios…</p></header>
+<section><h2>Nueva incidencia</h2><form id="incident-form"><label>Título<input name="title" required maxlength="150"></label><label>Descripción<textarea name="description" required maxlength="4000" rows="4"></textarea></label><button type="submit">Registrar incidencia</button></form></section>
+<section><h2>Incidencias registradas</h2><p id="message" role="status" aria-live="polite"></p><div id="incidents"></div></section><footer>Prototipo inicial · <a href="/docs">Swagger API</a> · Verifica las sugerencias de IA antes de aplicarlas.</footer></main></body></html>

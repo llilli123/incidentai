@@ -1,0 +1,17 @@
+# Requiere Docker Compose v2 con soporte de !reset.
+services:
+  frontend:
+    build: !reset null
+    image: ${IMAGE_PREFIX:?Define IMAGE_PREFIX}-frontend:${IMAGE_TAG:?Define IMAGE_TAG}
+  backend:
+    build: !reset null
+    image: ${IMAGE_PREFIX:?Define IMAGE_PREFIX}-backend:${IMAGE_TAG:?Define IMAGE_TAG}
+  db:
+    build: !reset null
+    image: ${IMAGE_PREFIX:?Define IMAGE_PREFIX}-database:${IMAGE_TAG:?Define IMAGE_TAG}
+  ollama:
+    build: !reset null
+    image: ${IMAGE_PREFIX:?Define IMAGE_PREFIX}-ai:${IMAGE_TAG:?Define IMAGE_TAG}
+  ai-init:
+    build: !reset null
+    image: ${IMAGE_PREFIX:?Define IMAGE_PREFIX}-ai:${IMAGE_TAG:?Define IMAGE_TAG}

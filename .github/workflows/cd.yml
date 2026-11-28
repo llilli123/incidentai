@@ -1,0 +1,60 @@
+name: CD
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: incidentai-production
+  cancel-in-progress: false
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+  publish:
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      prefix: ${{ steps.tag.outputs.prefix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: tag
+        run: echo "prefix=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - run: |
+          for component in frontend backend database ai; do
+            image="${IMAGE_PREFIX}-${component}:${GITHUB_SHA}"
+            docker build -t "$image" "$component"
+            docker push "$image"
+          done
+        env:
+          IMAGE_PREFIX: ${{ steps.tag.outputs.prefix }}
+  deploy:
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    needs: publish
+    runs-on: [self-hosted, incidentai-deploy]
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Desplegar revisión publicada
+        shell: bash
+        env:
+          IMAGE_PREFIX: ${{ needs.publish.outputs.prefix }}
+          IMAGE_TAG: ${{ github.sha }}
+          APP_VERSION: ${{ github.sha }}
+          DEPLOY_ENV_FILE: ${{ vars.DEPLOY_ENV_FILE }}
+          DEPLOY_GPU: ${{ vars.DEPLOY_GPU }}
+        run: bash scripts/deploy.sh

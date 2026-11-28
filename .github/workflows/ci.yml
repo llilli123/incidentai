@@ -1,0 +1,43 @@
+name: CI
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [develop, 'feature/**']
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  test-build:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: incidentai
+          POSTGRES_PASSWORD: testpassword
+          POSTGRES_DB: incidentai_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U incidentai -d incidentai_test"
+          --health-interval 5s --health-timeout 5s --health-retries 15
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://incidentai:testpassword@localhost:5432/incidentai_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-dev.txt
+        working-directory: backend
+      - run: python -m pytest -q
+        working-directory: backend
+      - run: |
+          cp .env.example .env
+          docker compose config --quiet
+          for component in frontend backend database ai; do
+            docker build -t "incidentai-${component}:ci" "$component"
+          done
+          docker run --rm incidentai-frontend:ci nginx -t
+          node --check frontend/js/app.js
+          IMAGE_PREFIX=ghcr.io/example/incidentai IMAGE_TAG=ci docker compose -f docker-compose.yml -f docker-compose.prod.yml config --quiet
