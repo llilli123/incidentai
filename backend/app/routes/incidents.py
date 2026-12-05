@@ -1,10 +1,10 @@
 """Integrante 2: CRUD. Integrante 3: integración del análisis."""
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import Incident, now
-from app.schemas import IncidentCreate, IncidentRead
+from app.schemas import IncidentCreate, IncidentRead, IncidentUpdate
 from app.services import ai_service
 
 router = APIRouter(prefix='/api/incidents', tags=['Incidencias'])
@@ -48,5 +48,17 @@ def analyze_incident(incident_id: int, db: Session = Depends(get_db)):
     db.refresh(item)
     return item
 
-# TODO integrante 2: PATCH /{incident_id} (estado) y DELETE /{incident_id} (204).
-# TODO integrante 2: pruebas de 404, concurrencia y persistencia real.
+@router.patch('/{incident_id}', response_model=IncidentRead)
+def update_incident(incident_id: int, payload: IncidentUpdate, db: Session = Depends(get_db)):
+    item = find_incident(db, incident_id)
+    item.status = payload.status
+    db.commit()
+    db.refresh(item)
+    return item
+
+@router.delete('/{incident_id}', status_code=204, response_class=Response)
+def delete_incident(incident_id: int, db: Session = Depends(get_db)):
+    item = find_incident(db, incident_id)
+    db.delete(item)
+    db.commit()
+    return Response(status_code=204)
