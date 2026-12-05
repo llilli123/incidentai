@@ -1,5 +1,54 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IncidentAI</title><link rel="stylesheet" href="/css/styles.css"><script src="/js/app.js" defer></script></head>
-<body><main><header><p class="eyebrow">SCM I / PROTOTIPO</p><h1>IncidentAI</h1><p>Centro de incidencias tecnológicas con IA local.</p><p id="health" role="status">Comprobando servicios…</p></header>
-<section><h2>Nueva incidencia</h2><form id="incident-form"><label>Título<input name="title" required maxlength="150"></label><label>Descripción<textarea name="description" required maxlength="4000" rows="4"></textarea></label><button type="submit">Registrar incidencia</button></form></section>
-<section><h2>Incidencias registradas</h2><p id="message" role="status" aria-live="polite"></p><div id="incidents"></div></section><footer>Prototipo inicial · <a href="/docs">Swagger API</a> · Verifica las sugerencias de IA antes de aplicarlas.</footer></main></body></html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inicio | IncidentAI</title>
+<link rel="stylesheet" href="/css/styles.css">
+<script src="/js/api.js" defer></script>
+<script src="/js/app.js" defer></script>
+<script src="/js/dashboard.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">IncidentAI</a>
+  <nav aria-label="Principal">
+    <a href="/">Inicio</a>
+    <a href="/create.html">Nueva incidencia</a>
+    <a href="/incidents.html">Historial</a>
+  </nav>
+  <p class="pills">
+    <span id="status-api" class="pill" role="status">Comprobando…</span>
+    <span id="status-ai" class="pill" role="status">Comprobando…</span>
+  </p>
+</header>
+<main>
+  <h1>Panel de incidencias</h1>
+  <p id="message" class="notice" role="status" aria-live="polite"></p>
+  <section aria-labelledby="h-resumen">
+    <h2 id="h-resumen">Resumen</h2>
+    <div class="stats">
+      <div class="stat"><span id="stat-total">–</span><p>Total</p></div>
+      <div class="stat"><span id="stat-pendiente">–</span><p>Pendientes</p></div>
+      <div class="stat"><span id="stat-en_proceso">–</span><p>En proceso</p></div>
+      <div class="stat"><span id="stat-resuelta">–</span><p>Resueltas</p></div>
+      <div class="stat"><span id="stat-analizadas">–</span><p>Analizadas con IA</p></div>
+    </div>
+  </section>
+  <section aria-labelledby="h-sistema">
+    <h2 id="h-sistema">Estado del sistema</h2>
+    <dl class="system">
+      <div class="field"><dt>API y base de datos</dt><dd id="panel-api">Comprobando…</dd></div>
+      <div class="field"><dt>Modelo de IA</dt><dd id="panel-ai">Comprobando…</dd></div>
+    </dl>
+    <p class="hint">La IA es opcional: puedes registrar, consultar, cambiar el estado y eliminar incidencias aunque no esté disponible. El estado se actualiza cada 10 segundos.</p>
+  </section>
+  <section aria-labelledby="h-recientes">
+    <h2 id="h-recientes">Incidencias recientes</h2>
+    <div id="recent"><p class="empty">Cargando…</p></div>
+    <p><a class="btn secondary" href="/incidents.html">Ver historial completo</a></p>
+  </section>
+</main>
+<footer>Verifica siempre las sugerencias de IA antes de aplicarlas. <a href="/docs">Swagger API</a></footer>
+</body>
+</html>
