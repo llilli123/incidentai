@@ -12,6 +12,7 @@ class IncidentCreate(BaseModel):
     description: Text
 
 class IncidentUpdate(BaseModel):
+    model_config = ConfigDict(extra='forbid')
     status: Status
 
 class IncidentRead(IncidentCreate):

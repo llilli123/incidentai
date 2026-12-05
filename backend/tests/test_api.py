@@ -30,3 +30,77 @@ def test_ai_failure_preserves_report(monkeypatch):
         item = client.post('/api/incidents',json={'title':'Red','description':'Sin conexión'}).json()
         assert client.post(f"/api/incidents/{item['id']}/analyze").status_code == 503
         assert client.get(f"/api/incidents/{item['id']}").json()['category'] is None
+
+
+def _create(client, title='Prueba', description='Descripción de prueba'):
+    response = client.post('/api/incidents', json={'title': title, 'description': description})
+    assert response.status_code == 201
+    return response.json()
+
+
+def test_create_validation():
+    with TestClient(app) as client:
+        assert client.post('/api/incidents', json={}).status_code == 422
+        assert client.post('/api/incidents', json={'title': 'x' * 151, 'description': 'x'}).status_code == 422
+        assert client.post('/api/incidents', json={'title': 'x', 'description': 'x' * 4001}).status_code == 422
+        item = _create(client, title='  Con espacios  ')
+        assert item['title'] == 'Con espacios'
+        for field in ('category', 'priority', 'ai_summary', 'ai_possible_cause', 'ai_solution', 'analyzed_at'):
+            assert item[field] is None
+
+
+def test_patch_status_persists():
+    with TestClient(app) as client:
+        item = _create(client)
+        response = client.patch(f"/api/incidents/{item['id']}", json={'status': 'en_proceso'})
+        assert response.status_code == 200
+        assert response.json()['status'] == 'en_proceso'
+        assert client.get(f"/api/incidents/{item['id']}").json()['status'] == 'en_proceso'
+        assert client.patch(f"/api/incidents/{item['id']}", json={'status': 'resuelta'}).json()['status'] == 'resuelta'
+
+
+def test_patch_invalid():
+    with TestClient(app) as client:
+        item = _create(client)
+        url = f"/api/incidents/{item['id']}"
+        assert client.patch(url, json={'status': 'cerrada'}).status_code == 422
+        assert client.patch(url, json={}).status_code == 422
+        assert client.patch(url, json={'status': 'resuelta', 'title': 'otro'}).status_code == 422
+        assert client.get(url).json()['status'] == 'pendiente'
+
+
+def test_delete_then_404():
+    with TestClient(app) as client:
+        item = _create(client)
+        url = f"/api/incidents/{item['id']}"
+        response = client.delete(url)
+        assert response.status_code == 204
+        assert response.content == b''
+        assert client.get(url).status_code == 404
+        assert client.delete(url).status_code == 404
+        assert all(row['id'] != item['id'] for row in client.get('/api/incidents').json())
+
+
+def test_missing_id_returns_404():
+    missing = '/api/incidents/2147483646'
+    with TestClient(app) as client:
+        assert client.get(missing).status_code == 404
+        assert client.patch(missing, json={'status': 'resuelta'}).status_code == 404
+        assert client.delete(missing).status_code == 404
+        assert client.post(f'{missing}/analyze').status_code == 404
+
+
+def test_reanalysis_failure_keeps_previous_analysis(monkeypatch):
+    first = AIAnalysis(categoria='red', prioridad='media', resumen='Sin red', posible_causa='Cable', solucion_sugerida='Revisar cable')
+    monkeypatch.setattr(ai_service, 'analyze', lambda *args: first)
+    with TestClient(app) as client:
+        item = _create(client)
+        url = f"/api/incidents/{item['id']}"
+        assert client.post(f'{url}/analyze').status_code == 200
+
+        def timeout(*args): raise ai_service.AIError(504, 'Tiempo agotado')
+        monkeypatch.setattr(ai_service, 'analyze', timeout)
+        assert client.post(f'{url}/analyze').status_code == 504
+        saved = client.get(url).json()
+        assert saved['category'] == 'red' and saved['ai_solution'] == 'Revisar cable'
+        assert saved['analyzed_at'] is not None

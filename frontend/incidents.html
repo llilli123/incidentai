@@ -1,1 +1,47 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Historial y detalle | IncidentAI</title><link rel="stylesheet" href="/css/styles.css"></head><body><main><h1>Historial y detalle</h1><p>Pantalla pendiente del integrante 1. El prototipo actual funciona en el inicio.</p><a href="/">Volver al prototipo</a></main></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Historial | IncidentAI</title>
+<link rel="stylesheet" href="/css/styles.css">
+<script src="/js/api.js" defer></script>
+<script src="/js/app.js" defer></script>
+<script src="/js/incidents.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">IncidentAI</a>
+  <nav aria-label="Principal">
+    <a href="/">Inicio</a>
+    <a href="/create.html">Nueva incidencia</a>
+    <a href="/incidents.html">Historial</a>
+  </nav>
+  <p class="pills">
+    <span id="status-api" class="pill" role="status">Comprobando…</span>
+    <span id="status-ai" class="pill" role="status">Comprobando…</span>
+  </p>
+</header>
+<main>
+  <h1>Historial de incidencias</h1>
+  <section>
+    <div class="filters">
+      <label for="filter-text">Buscar
+        <input id="filter-text" type="search" placeholder="Título o descripción">
+      </label>
+      <label for="filter-status">Estado
+        <select id="filter-status">
+          <option value="">Todos</option>
+          <option value="pendiente">Pendiente</option>
+          <option value="en_proceso">En proceso</option>
+          <option value="resuelta">Resuelta</option>
+        </select>
+      </label>
+    </div>
+    <p id="message" class="notice" role="status" aria-live="polite"></p>
+    <div id="incidents"><p class="empty">Cargando…</p></div>
+  </section>
+</main>
+<footer>Verifica siempre las sugerencias de IA antes de aplicarlas. <a href="/docs">Swagger API</a></footer>
+</body>
+</html>
