@@ -1,12 +1,15 @@
 name: CI
+# RFC-007: CI solo en PR a develop, manual o invocado por CD (push a main).
 on:
   pull_request:
-    branches: [main, develop]
-  push:
-    branches: [develop, 'feature/**']
+    branches: [develop]
+  workflow_dispatch:
   workflow_call:
 permissions:
   contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   test-build:
     runs-on: ubuntu-latest
@@ -22,22 +25,49 @@ jobs:
           --health-cmd "pg_isready -U incidentai -d incidentai_test"
           --health-interval 5s --health-timeout 5s --health-retries 15
     env:
+      # BD de prueba del runner; nunca la BD de demo.
       TEST_DATABASE_URL: postgresql+psycopg://incidentai:testpassword@localhost:5432/incidentai_test
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r requirements-dev.txt
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - name: Instalar dependencias
         working-directory: backend
-      - run: python -m pytest -q
+        run: pip install -r requirements-dev.txt
+      - name: Pruebas (Pytest contra PostgreSQL)
         working-directory: backend
-      - run: |
+        run: python -m pytest -v
+      - name: Validar JavaScript
+        run: |
+          set -euo pipefail
+          count=0
+          while IFS= read -r -d '' file; do
+            echo "node --check $file"
+            node --check "$file"
+            count=$((count + 1))
+          done < <(find frontend/js -name '*.js' -print0)
+          echo "Archivos JS validados: $count"
+          test "$count" -gt 0
+      - name: Validar Compose
+        run: |
+          set -euo pipefail
           cp .env.example .env
           docker compose config --quiet
+          docker compose -f docker-compose.yml -f docker-compose.gpu.yml config --quiet
+          IMAGE_PREFIX=ghcr.io/example/incidentai IMAGE_TAG=ci \
+            docker compose -f docker-compose.yml -f docker-compose.prod.yml config --quiet
+      - name: Construir las cuatro imágenes
+        run: |
+          set -euo pipefail
           for component in frontend backend database ai; do
             docker build -t "incidentai-${component}:ci" "$component"
           done
-          docker run --rm incidentai-frontend:ci nginx -t
-          node --check frontend/js/app.js
-          IMAGE_PREFIX=ghcr.io/example/incidentai IMAGE_TAG=ci docker compose -f docker-compose.yml -f docker-compose.prod.yml config --quiet
+          docker images 'incidentai-*'
+      - name: Validar Nginx
+        run: docker run --rm incidentai-frontend:ci nginx -t
