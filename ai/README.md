@@ -1,2 +1,4 @@
 # IA local
 La imagen personalizada incluye Modelfile e inicializador, no los pesos. Ollama sirve el modelo; ai-init descarga qwen3.5:4b-q4_K_M si falta y crea el alias incidentai-qwen:local con parámetros versionados. Realiza una inferencia de precarga y termina. ollama_data conserva pesos y alias. El backend utiliza el alias por HTTP. Primera ejecución requiere Internet. No se publica el puerto 11434.
+
+Ollama 0.40.17 interpreta `:local` como selector de origen: el inicializador crea también el manifiesto `incidentai-qwen:latest` con los mismos parámetros y capas para que ese alias se resuelva. El estado de IA exige que ambos manifiestos tengan el mismo digest. No cambia los pesos. Validado el 2026-12-03 con ejecución real tanto en CPU como en RTX 4050 GPU; seis respuestas estructuradas están en `docs/evidencias/m3/`. El resultado de IA es orientativo y no ejecuta comandos.

@@ -14,7 +14,14 @@ def model_available() -> bool:
     try:
         r = httpx.get(f'{LLM_BASE_URL}/api/tags', timeout=5)
         r.raise_for_status()
-        return any(m.get('name') == LLM_MODEL for m in r.json()['models'])
+        models = {m['name']: m.get('digest') for m in r.json()['models']}
+        if LLM_MODEL not in models:
+            return False
+        # Ollama 0.40 trata :local como selector y ejecuta la etiqueta :latest.
+        if LLM_MODEL.endswith(':local'):
+            canonical = LLM_MODEL[:-len(':local')] + ':latest'
+            return bool(models[LLM_MODEL]) and models.get(canonical) == models[LLM_MODEL]
+        return True
     except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError):
         return False
 

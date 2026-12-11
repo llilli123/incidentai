@@ -8,7 +8,7 @@ if [[ "${DEPLOY_GPU:-false}" == true ]]; then files+=(-f docker-compose.gpu.yml)
 compose=(docker compose --env-file "$DEPLOY_ENV_FILE" "${files[@]}")
 "${compose[@]}" config --quiet
 "${compose[@]}" pull
-"${compose[@]}" up -d --no-build --remove-orphans
+"${compose[@]}" up -d --no-build
 for ((i=0;i<90;i++)); do
   if "${compose[@]}" exec -T backend python -c "import os,json,urllib.request; h=json.load(urllib.request.urlopen('http://frontend/health',timeout=5)); assert h['version']==os.environ['APP_VERSION']; urllib.request.urlopen('http://frontend/',timeout=5); urllib.request.urlopen('http://frontend/health/ai',timeout=5)"; then
     echo 'Despliegue verificado desde Nginx'; exit 0
@@ -16,6 +16,6 @@ for ((i=0;i<90;i++)); do
   sleep 10
 done
 "${compose[@]}" ps -a
-# TODO: rollback automatizado a revisión e imágenes anteriores.
+# Recuperación manual mediante la revisión anterior: ver docs/deployment.md.
 echo 'Despliegue no verificado; revisar logs y restaurar revisión anterior.' >&2
 exit 1
