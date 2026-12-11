@@ -13,6 +13,7 @@
 #   docker volume rm incidentai-evidencia_pgdata
 
 $ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8  # leer bien la salida UTF-8 de docker
 $root = Resolve-Path (Join-Path $PSScriptRoot '..\..\..')
 Set-Location $root
 
@@ -58,7 +59,11 @@ function Step([string]$title, [string]$method, [string]$path, [string]$body = $n
     Write-Log "## $title"
     Write-Log "$method $path $(if ($body) { $body })"
     Write-Log "Esperado: $expected | Obtenido: $($r.Status) | $ok"
-    if ($r.Body) { Write-Log "Respuesta: $($r.Body)" }
+    if ($r.Body -match '<title>(.*?)</title>') {
+        Write-Log "Respuesta: pagina HTML con titulo '$($Matches[1])'"
+    } elseif ($r.Body) {
+        Write-Log "Respuesta: $($r.Body)"
+    }
     if ($ok -eq 'FALLO') { $script:failures++ }
     return $r
 }
