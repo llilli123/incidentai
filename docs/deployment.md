@@ -5,7 +5,7 @@
 - docker-compose.prod.yml: elimina build con !reset y referencia cuatro imágenes GHCR por IMAGE_PREFIX e IMAGE_TAG. Combinar siempre con el principal.
 
 ## GitHub Actions
-CI en PR a main/develop y push a develop/feature; pruebas con PostgreSQL, IA simulada, validación Compose y build de las cuatro imágenes. CD en push a main llama CI, publica `ghcr.io/<owner>/<repo>-{frontend,backend,database,ai}:<sha>` y despliega si DEPLOY_ENABLED=true. ai-init reutiliza ai. No se publican pesos ni .env. El runner debe ser Linux/Bash o entorno equivalente con Docker y Compose v2 actualizado. No usar un runner con acceso a secretos para PR no confiables; repo privado recomendado, main protegido y entorno dedicado.
+CI en PR a develop, ejecución manual (workflow_dispatch) e invocación desde CD (workflow_call), según RFC-007; pruebas con PostgreSQL de prueba, IA simulada, node --check de todos los JS, validación de los tres Compose, build de las cuatro imágenes y nginx -t. CD en push a main llama CI, publica `ghcr.io/<owner>/<repo>-{frontend,backend,database,ai}:<sha>` y despliega si DEPLOY_ENABLED=true. ai-init reutiliza ai. No se publican pesos ni .env. El runner debe ser Linux/Bash o entorno equivalente con Docker y Compose v2 actualizado. No usar un runner con acceso a secretos para PR no confiables; repo privado recomendado, main protegido y entorno dedicado.
 
 ## Configuración del runner
 1. Registrar runner self-hosted con etiqueta incidentai-deploy; dar acceso Docker al usuario del runner. Mantenerlo en un equipo dedicado con espacio y RAM suficientes.
