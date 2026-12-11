@@ -9,8 +9,8 @@ Ningún archivo de esta carpeta contiene `.env`, contraseñas reales ni tokens. 
 | Pytest local en Windows (SQLite temporal) | [pytest-local-2026-12-10.txt](pytest-local-2026-12-10.txt) | ✅ 25 pruebas aprobadas, código de salida 0, stderr vacío |
 | Corrección de la limpieza de SQLite en Windows | Ver la sección "Limpieza de SQLite" | ✅ Comprobada |
 | CI del `main` actual (`641597c`) | [Run 47523073067](https://github.com/llilli123/incidentai/actions/runs/47523073067) | ✅ 23 pruebas, de antes de los cambios de la Semana 4 |
-| API con PostgreSQL: creación, 422, cambio de estado, eliminación, consulta `psql` y persistencia tras recrear los contenedores | `postgresql-AAAA-MM-DD.txt`, generado con [verificar-backend.ps1](verificar-backend.ps1) | ⏳ Pendiente: Docker Desktop no arrancó el 2026-12-10 |
-| Captura de Swagger (`/docs`) | `swagger.png` (añadir manualmente) | ⏳ Pendiente |
+| API con PostgreSQL: creación, 422, cambio de estado, eliminación, consulta `psql` y persistencia tras recrear los contenedores | [postgresql-2026-12-10.txt](postgresql-2026-12-10.txt), generado con [verificar-backend.ps1](verificar-backend.ps1) | ✅ 11 comprobaciones correctas, persistencia OK y 0 fallos. Commit `540f69d`, Docker 29.1.2 |
+| Captura de Swagger (`/docs`) | [swagger.png](swagger.png) | ✅ Muestra los 8 endpoints, incluidos PATCH y DELETE |
 | CI del SHA final de la entrega | URL, SHA completo y número de pruebas (añadir aquí) | ⏳ Pendiente, hasta tener el commit final |
 
 ## Limpieza de SQLite

@@ -1,0 +1,82 @@
+# Evidencia backend con PostgreSQL
+Fecha: 2026-12-10 21:52 -04:00
+Commit: 540f69d44be2230b150e53481917533b78bd861c (rama feature/semana4-backend)
+Cambios sin confirmar: no
+Docker: 29.1.2
+Proyecto Compose aislado: incidentai-evidencia | URL: http://127.0.0.1:8099
+
+## Contenedores
+NAME                              IMAGE                     COMMAND                  SERVICE    CREATED          STATUS                                     PORTS
+incidentai-evidencia-backend-1    incidentai-backend:dev    "uvicorn app.main:ap…"   backend    17 seconds ago   Up 11 seconds (healthy)                    8000/tcp
+incidentai-evidencia-db-1         incidentai-database:dev   "docker-entrypoint.s…"   db         17 seconds ago   Up 16 seconds (healthy)                    5432/tcp
+incidentai-evidencia-frontend-1   incidentai-frontend:dev   "/docker-entrypoint.…"   frontend   17 seconds ago   Up Less than a second (health: starting)   127.0.0.1:8099->80/tcp
+
+## Salud API y BD
+GET /health 
+Esperado: 200 | Obtenido: 200 | OK
+Respuesta: {"status":"ok","database":"ok","version":"0.2.0-dev"}
+
+## Swagger (documentacion OpenAPI disponible)
+GET /docs 
+Esperado: 200 | Obtenido: 200 | OK
+Respuesta: pagina HTML con titulo 'IncidentAI - Swagger UI'
+
+## Crear incidencia valida
+POST /api/incidents {"title":"Evidencia backend","description":"Prueba de persistencia en PostgreSQL"}
+Esperado: 201 | Obtenido: 201 | OK
+Respuesta: {"title":"Evidencia backend","description":"Prueba de persistencia en PostgreSQL","id":3,"status":"pendiente","category":null,"priority":null,"ai_summary":null,"ai_possible_cause":null,"ai_solution":null,"created_at":"2026-12-11T01:53:08.260643Z","updated_at":"2026-12-11T01:53:08.260647Z","analyzed_at":null}
+
+## Validacion 422: titulo vacio
+POST /api/incidents {"title":"   ","description":"x"}
+Esperado: 422 | Obtenido: 422 | OK
+
+## Validacion 422: estado inexistente
+PATCH /api/incidents/3 {"status":"cerrada"}
+Esperado: 422 | Obtenido: 422 | OK
+
+## Consultar detalle
+GET /api/incidents/3 
+Esperado: 200 | Obtenido: 200 | OK
+Respuesta: {"title":"Evidencia backend","description":"Prueba de persistencia en PostgreSQL","id":3,"status":"pendiente","category":null,"priority":null,"ai_summary":null,"ai_possible_cause":null,"ai_solution":null,"created_at":"2026-12-11T01:53:08.260643Z","updated_at":"2026-12-11T01:53:08.260647Z","analyzed_at":null}
+
+## Cambiar estado a en_proceso
+PATCH /api/incidents/3 {"status":"en_proceso"}
+Esperado: 200 | Obtenido: 200 | OK
+Respuesta: {"title":"Evidencia backend","description":"Prueba de persistencia en PostgreSQL","id":3,"status":"en_proceso","category":null,"priority":null,"ai_summary":null,"ai_possible_cause":null,"ai_solution":null,"created_at":"2026-12-11T01:53:08.260643Z","updated_at":"2026-12-11T01:53:08.359861Z","analyzed_at":null}
+
+## ID inexistente
+GET /api/incidents/2147483646 
+Esperado: 404 | Obtenido: 404 | OK
+
+## Consulta directa a PostgreSQL (antes de recrear)
+ id |       title       |   status   |          created_at           |          updated_at           
+----+-------------------+------------+-------------------------------+-------------------------------
+  3 | Evidencia backend | en_proceso | 2026-12-11 01:53:08.260643+00 | 2026-12-11 01:53:08.359861+00
+(1 row)
+
+
+## Persistencia: docker compose down (SIN -v) y up -d
+down ejecutado (volumen incidentai-evidencia_pgdata conservado)
+
+## Consultar la misma incidencia tras recrear los contenedores
+GET /api/incidents/3 
+Esperado: 200 | Obtenido: 200 | OK
+Respuesta: {"title":"Evidencia backend","description":"Prueba de persistencia en PostgreSQL","id":3,"status":"en_proceso","category":null,"priority":null,"ai_summary":null,"ai_possible_cause":null,"ai_solution":null,"created_at":"2026-12-11T01:53:08.260643Z","updated_at":"2026-12-11T01:53:08.359861Z","analyzed_at":null}
+Persistencia: OK (mismo ID 3, mismo titulo y estado en_proceso)
+
+## Consulta directa a PostgreSQL (despues de recrear)
+ id |       title       |   status   
+----+-------------------+------------
+  3 | Evidencia backend | en_proceso
+(1 row)
+
+
+## Eliminar la incidencia de prueba
+DELETE /api/incidents/3 
+Esperado: 204 | Obtenido: 204 | OK
+
+## Consultar la incidencia eliminada
+GET /api/incidents/3 
+Esperado: 404 | Obtenido: 404 | OK
+
+Proyecto detenido sin borrar el volumen. Fallos: 0

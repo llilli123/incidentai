@@ -162,6 +162,7 @@ Ver [docs/deployment.md](docs/deployment.md).
 Comprobado (con enlaces y fechas en las evidencias):
 
 - Pytest local: 25 pruebas aprobadas, sin error de limpieza en Windows. Ver [docs/evidencias/backend/](docs/evidencias/backend/).
+- API con PostgreSQL 16 real: creación, 422, cambio de estado, borrado y persistencia tras `docker compose down` sin `-v`. Ver [docs/evidencias/backend/](docs/evidencias/backend/).
 - CI y publicación en GHCR del commit `641597c` de `main`: [run 47523073067](https://github.com/llilli123/incidentai/actions/runs/47523073067), con 23 pruebas en ese momento.
 - Inferencia real de Qwen, CRUD completo y caída/recuperación de la IA en local. Ver [docs/evidencias/m3/RESULTADOS.md](docs/evidencias/m3/RESULTADOS.md) y [docs/baseline-2.0.md](docs/baseline-2.0.md).
 
