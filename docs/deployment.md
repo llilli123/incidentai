@@ -5,6 +5,7 @@
 - docker-compose.prod.yml: elimina build con !reset y referencia cuatro imágenes GHCR por IMAGE_PREFIX e IMAGE_TAG. Combinar siempre con el principal.
 
 ## GitHub Actions
+El job `deploy-sandbox` prueba automáticamente las imágenes publicadas en un runner temporal alojado por GitHub. Usa el script de despliegue con `DEPLOY_COMPOSE_OVERRIDE` de prueba, un Ollama simulado y una base temporal; comprueba CRUD y análisis simulado. No descarga Qwen ni demuestra despliegue permanente, persistencia tras finalizar el runner o calidad de IA. El job `deploy` existente mantiene el requisito de runner dedicado y configuración expresa.
 CI en PR a develop, ejecución manual (workflow_dispatch) e invocación desde CD (workflow_call), según RFC-007; pruebas con PostgreSQL de prueba, IA simulada, node --check de todos los JS, validación de los tres Compose, build de las cuatro imágenes y nginx -t. CD en push a main llama CI, publica `ghcr.io/<owner>/<repo>-{frontend,backend,database,ai}:<sha>` y despliega si DEPLOY_ENABLED=true. ai-init reutiliza ai. No se publican pesos ni .env. El runner debe ser Linux/Bash o entorno equivalente con Docker y Compose v2 actualizado. No usar un runner con acceso a secretos para PR no confiables; repo privado recomendado, main protegido y entorno dedicado.
 
 ## Configuración del runner

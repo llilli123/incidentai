@@ -2,6 +2,9 @@
 
 ## Revisión de semana 4 — 2026-12-11
 
+- En progreso: prueba automática de despliegue temporal en runner alojado por GitHub con IA simulada; no sustituye el despliegue permanente ni la inferencia real.
+- Release [`v1.0.0`](https://github.com/llilli123/incidentai/releases/tag/v1.0.0) publicada sobre `b8c16193589cd8299e4ed27c36e8657e24f1391d`; documentación de LB-03 actualizada posteriormente, aprobación del equipo pendiente.
+
 - En progreso: validaciones previas de despliegue y documentación de LB-03, propuestas en RFC-011.
 - Verificada para `641597c`: [CI y publicación de cuatro imágenes](https://github.com/llilli123/incidentai/actions/runs/47523073067); no es evidencia de una revisión posterior.
 - Bloqueada: demostración real de despliegue y recuperación, a falta de runner aislado autorizado. El job `deploy` fue omitido. La IA y la integración final requieren volver a comprobarse en el SHA definitivo.
