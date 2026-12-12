@@ -1,0 +1,14 @@
+# Exclusivamente para un runner temporal; no usar para producción.
+services:
+  ollama:
+    image: python:3.12-slim
+    entrypoint: ["python", "/ci/ollama-sim.py"]
+    volumes: !override
+      - ./scripts/ci-ollama-sim.py:/ci/ollama-sim.py:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:11434/api/tags', timeout=3)"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  ai-init:
+    profiles: ["modelo-real"]

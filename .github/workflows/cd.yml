@@ -35,6 +35,42 @@ jobs:
           done
         env:
           IMAGE_PREFIX: ${{ steps.tag.outputs.prefix }}
+  deploy-sandbox:
+    name: Despliegue temporal (IA simulada)
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Desplegar y comprobar aplicación temporal
+        env:
+          IMAGE_PREFIX: ${{ needs.publish.outputs.prefix }}
+          IMAGE_TAG: ${{ github.sha }}
+          APP_VERSION: ${{ github.sha }}
+          APP_PORT: '18080'
+          COMPOSE_PROJECT_NAME: incidentai-ci-sandbox
+        run: |
+          set -euo pipefail
+          export DEPLOY_ENV_FILE="$PWD/.env.example"
+          export DEPLOY_COMPOSE_OVERRIDE="$PWD/scripts/docker-compose.ci-simulacion.yml"
+          bash scripts/deploy.sh
+          python scripts/ci-probar-despliegue.py
+      - name: Mostrar estado si falla
+        if: failure()
+        env:
+          IMAGE_PREFIX: ${{ needs.publish.outputs.prefix }}
+          IMAGE_TAG: ${{ github.sha }}
+          APP_PORT: '18080'
+          COMPOSE_PROJECT_NAME: incidentai-ci-sandbox
+        run: docker compose --env-file .env.example -f docker-compose.yml -f docker-compose.prod.yml -f scripts/docker-compose.ci-simulacion.yml ps -a
   deploy:
     if: ${{ vars.DEPLOY_ENABLED == 'true' }}
     needs: publish

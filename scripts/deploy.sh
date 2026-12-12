@@ -14,6 +14,13 @@ if [[ "$APP_VERSION" != "$IMAGE_TAG" ]]; then
 fi
 files=(-f docker-compose.yml -f docker-compose.prod.yml)
 if [[ "${DEPLOY_GPU:-false}" == true ]]; then files+=(-f docker-compose.gpu.yml); fi
+if [[ -n "${DEPLOY_COMPOSE_OVERRIDE:-}" ]]; then
+  if [[ "$DEPLOY_COMPOSE_OVERRIDE" != /* || ! -f "$DEPLOY_COMPOSE_OVERRIDE" ]]; then
+    echo 'DEPLOY_COMPOSE_OVERRIDE debe ser una ruta absoluta existente.' >&2
+    exit 1
+  fi
+  files+=(-f "$DEPLOY_COMPOSE_OVERRIDE")
+fi
 compose=(docker compose --env-file "$DEPLOY_ENV_FILE" "${files[@]}")
 "${compose[@]}" config --quiet
 "${compose[@]}" pull
