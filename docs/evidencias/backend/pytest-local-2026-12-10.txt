@@ -1,0 +1,47 @@
+Fecha: 2026-12-10 21:32 -04:00
+Commit base: 641597c8904f42496b92bfbb15fd3e1a3cb8f97b (con los cambios sin confirmar de feature/semana4-backend)
+Entorno: Windows 11, Python 3.12.10, SQLite temporal (sin TEST_DATABASE_URL)
+Comando: python -m pytest -v (desde backend/)
+Codigo de salida: 0
+Lineas en stderr: 0
+Nota: la ruta local del repositorio se sustituyo por <repo>.
+
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.0.2, pluggy-1.7.0 -- <repo>\backend\.venv\Scripts\python.exe
+rootdir: <repo>\backend
+plugins: anyio-4.16.0
+collecting ... collected 25 items
+
+tests/test_ai.py::test_invalid_response PASSED                           [  4%]
+tests/test_ai.py::test_timeout PASSED                                    [  8%]
+tests/test_ai.py::test_valid_analysis_and_untrusted_input PASSED         [ 12%]
+tests/test_ai.py::test_invalid_schema[{}] PASSED                         [ 16%]
+tests/test_ai.py::test_invalid_schema[{"categoria":"inventada","prioridad":"alta","resumen":"x","posible_causa":"x","solucion_sugerida":"x"}] PASSED [ 20%]
+tests/test_ai.py::test_invalid_schema[{"categoria":"red","prioridad":"alta","resumen":" ","posible_causa":"x","solucion_sugerida":"x"}] PASSED [ 24%]
+tests/test_ai.py::test_invalid_schema[{"categoria":"red","prioridad":"alta","resumen":"x","posible_causa":"x","solucion_sugerida":"x","extra":1}] PASSED [ 28%]
+tests/test_ai.py::test_unavailable_model_or_server[404] PASSED           [ 32%]
+tests/test_ai.py::test_unavailable_model_or_server[500] PASSED           [ 36%]
+tests/test_ai.py::test_connection_error PASSED                           [ 40%]
+tests/test_ai.py::test_model_availability_checks_resolved_alias[models0-True] PASSED [ 44%]
+tests/test_ai.py::test_model_availability_checks_resolved_alias[models1-False] PASSED [ 48%]
+tests/test_ai.py::test_model_availability_checks_resolved_alias[models2-False] PASSED [ 52%]
+tests/test_ai.py::test_model_availability_checks_resolved_alias[models3-False] PASSED [ 56%]
+tests/test_api.py::test_create_list_and_analyze PASSED                   [ 60%]
+tests/test_api.py::test_invalid_and_missing PASSED                       [ 64%]
+tests/test_api.py::test_ai_failure_preserves_report PASSED               [ 68%]
+tests/test_api.py::test_create_validation PASSED                         [ 72%]
+tests/test_api.py::test_patch_status_persists PASSED                     [ 76%]
+tests/test_api.py::test_patch_invalid PASSED                             [ 80%]
+tests/test_api.py::test_delete_then_404 PASSED                           [ 84%]
+tests/test_api.py::test_missing_id_returns_404 PASSED                    [ 88%]
+tests/test_api.py::test_reanalysis_failure_keeps_previous_analysis PASSED [ 92%]
+tests/test_api.py::test_list_returns_newest_first PASSED                 [ 96%]
+tests/test_api.py::test_health_returns_503_when_database_fails PASSED    [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:45
+  <repo>\backend\.venv\Lib\site-packages\starlette\testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 25 passed, 1 warning in 1.52s ========================

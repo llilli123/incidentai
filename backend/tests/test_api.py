@@ -104,3 +104,26 @@ def test_reanalysis_failure_keeps_previous_analysis(monkeypatch):
         saved = client.get(url).json()
         assert saved['category'] == 'red' and saved['ai_solution'] == 'Revisar cable'
         assert saved['analyzed_at'] is not None
+
+
+def test_list_returns_newest_first():
+    with TestClient(app) as client:
+        older = _create(client, title='Anterior')
+        newer = _create(client, title='Posterior')
+        ids = [row['id'] for row in client.get('/api/incidents').json()]
+        assert ids.index(newer['id']) < ids.index(older['id'])
+
+
+def test_health_returns_503_when_database_fails(monkeypatch):
+    from sqlalchemy.exc import OperationalError
+    from app import main
+
+    class BrokenEngine:
+        def connect(self):
+            raise OperationalError('SELECT 1', {}, Exception('conexión rechazada'))
+
+    with TestClient(app) as client:
+        monkeypatch.setattr(main, 'engine', BrokenEngine())
+        response = client.get('/health')
+        assert response.status_code == 503
+        assert response.json()['detail'] == 'BD no disponible'

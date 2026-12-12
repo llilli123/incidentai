@@ -16,7 +16,7 @@ Cuatro Dockerfiles en frontend/, backend/, database/, ai/. El quinto contenedor 
 - GET /api/incidents: lista; GET /api/incidents/{id}: detalle o 404.
 - POST /api/incidents: {title, description}, 201. Título 1–150; descripción 1–4000 caracteres.
 - POST /api/incidents/{id}/analyze: 200 y registro actualizado; 502 JSON inválido, 503 IA caída, 504 timeout. Conserva registro previo si falla.
-- PATCH /api/incidents/{id}: {status}, 200; DELETE /api/incidents/{id}: 204 (pendientes).
+- PATCH /api/incidents/{id}: {status}, 200; 404 si no existe, 422 si el estado no es válido o hay campos extra. DELETE /api/incidents/{id}: 204 sin cuerpo, 404 si no existe (implementados, RFC-006).
 
 Tabla incidents: id, title, description, status, category, priority, ai_summary, ai_possible_cause, ai_solution, created_at, updated_at, analyzed_at. Estados: pendiente, en_proceso, resuelta. Categorías: red, base_de_datos, backend, frontend, infraestructura, seguridad, otro. Prioridades: baja, media, alta, critica. El contrato de IA devuelve categoria, prioridad, resumen, posible_causa, solucion_sugerida. Esquema gestionado por SQLAlchemy en el MVP; script de PostgreSQL configura UTC, no crea tablas duplicadas. Evolución de esquema mediante migraciones pendientes.
 
