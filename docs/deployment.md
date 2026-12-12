@@ -6,6 +6,8 @@
 
 ## GitHub Actions
 El job `deploy-sandbox` prueba automáticamente las imágenes publicadas en un runner temporal alojado por GitHub. Usa el script de despliegue con `DEPLOY_COMPOSE_OVERRIDE` de prueba, un Ollama simulado y una base temporal; comprueba CRUD y análisis simulado. No descarga Qwen ni demuestra despliegue permanente, persistencia tras finalizar el runner o calidad de IA. El job `deploy` existente mantiene el requisito de runner dedicado y configuración expresa.
+
+Evidencia: [run 48921410163](https://github.com/llilli123/incidentai/actions/runs/48921410163), commit `ce7358bc69eb6ac06daee55292c7b39f37041448`: CI, publicación y despliegue temporal exitosos; despliegue permanente omitido.
 CI en PR a develop, ejecución manual (workflow_dispatch) e invocación desde CD (workflow_call), según RFC-007; pruebas con PostgreSQL de prueba, IA simulada, node --check de todos los JS, validación de los tres Compose, build de las cuatro imágenes y nginx -t. CD en push a main llama CI, publica `ghcr.io/<owner>/<repo>-{frontend,backend,database,ai}:<sha>` y despliega si DEPLOY_ENABLED=true. ai-init reutiliza ai. No se publican pesos ni .env. El runner debe ser Linux/Bash o entorno equivalente con Docker y Compose v2 actualizado. No usar un runner con acceso a secretos para PR no confiables; repo privado recomendado, main protegido y entorno dedicado.
 
 ## Configuración del runner
