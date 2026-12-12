@@ -1,5 +1,12 @@
 # Plan de trabajo M3
 
+## Revisión de semana 4 — 2026-12-11
+
+- En progreso: validaciones previas de despliegue y documentación de LB-03, propuestas en RFC-011.
+- Verificada para `641597c`: [CI y publicación de cuatro imágenes](https://github.com/llilli123/incidentai/actions/runs/47523073067); no es evidencia de una revisión posterior.
+- Bloqueada: demostración real de despliegue y recuperación, a falta de runner aislado autorizado. El job `deploy` fue omitido. La IA y la integración final requieren volver a comprobarse en el SHA definitivo.
+- Pendientes: revisión y aprobación del equipo, PR, CI del commit final y release `v1.0.0`. No se han creado etiquetas nuevas.
+
 Actualizado: 2026-12-03. Rama inicial: `feature/ai-integration`, HEAD `d077001`. Árbol inicial limpio. Los estados reflejan pruebas reales, no intención.
 
 | Etapa | Estado | Criterio de aceptación |
