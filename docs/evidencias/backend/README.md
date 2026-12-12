@@ -8,10 +8,11 @@ Ningún archivo de esta carpeta contiene `.env`, contraseñas reales ni tokens. 
 |---|---|---|
 | Pytest local en Windows (SQLite temporal) | [pytest-local-2026-12-10.txt](pytest-local-2026-12-10.txt) | ✅ 25 pruebas aprobadas, código de salida 0, stderr vacío |
 | Corrección de la limpieza de SQLite en Windows | Ver la sección "Limpieza de SQLite" | ✅ Comprobada |
-| CI del `main` actual (`641597c`) | [Run 47523073067](https://github.com/llilli123/incidentai/actions/runs/47523073067) | ✅ 23 pruebas, de antes de los cambios de la Semana 4 |
+| CI histórico (`641597c`) | [Run 47523073067](https://github.com/llilli123/incidentai/actions/runs/47523073067) | ✅ 23 pruebas, de antes de los cambios de la Semana 4 |
 | API con PostgreSQL: creación, 422, cambio de estado, eliminación, consulta `psql` y persistencia tras recrear los contenedores | [postgresql-2026-12-10.txt](postgresql-2026-12-10.txt), generado con [verificar-backend.ps1](verificar-backend.ps1) | ✅ 11 comprobaciones correctas, persistencia OK y 0 fallos. Commit `540f69d`, Docker 29.1.2 |
 | Captura de Swagger (`/docs`) | [swagger.png](swagger.png) | ✅ Muestra los 8 endpoints, incluidos PATCH y DELETE |
-| CI del SHA final de la entrega | URL, SHA completo y número de pruebas (añadir aquí) | ⏳ Pendiente, hasta tener el commit final |
+| CI de la release `v1.0.0` | [Run 48917510101](https://github.com/llilli123/incidentai/actions/runs/48917510101) | ✅ 25 pruebas sobre `b8c16193589cd8299e4ed27c36e8657e24f1391d` |
+| CI posterior del pipeline temporal | [Run 48921936377](https://github.com/llilli123/incidentai/actions/runs/48921936377) | ✅ 25 pruebas sobre `7ebdadd923af0d25d0eeee4e5d42ce6f7e1bb785`; no forma parte de la etiqueta `v1.0.0` |
 
 ## Limpieza de SQLite
 

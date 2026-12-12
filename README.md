@@ -153,7 +153,8 @@ No descarga el modelo ni ejecuta `ai-init`.
 
 1. Llama al CI.
 2. Publica las cuatro imágenes en GHCR con el SHA del commit como etiqueta.
-3. Despliega solo si la variable `DEPLOY_ENABLED` es `true` y hay un runner autorizado con la etiqueta `incidentai-deploy`.
+3. Ejecuta un despliegue temporal en GitHub con IA simulada y comprueba el CRUD. No descarga Qwen ni deja un servidor permanente.
+4. El job de despliegue permanente solo se ejecuta si `DEPLOY_ENABLED` es `true` y hay un runner autorizado con la etiqueta `incidentai-deploy`.
 
 Ver [docs/deployment.md](docs/deployment.md).
 
@@ -163,13 +164,14 @@ Comprobado (con enlaces y fechas en las evidencias):
 
 - Pytest local: 25 pruebas aprobadas, sin error de limpieza en Windows. Ver [docs/evidencias/backend/](docs/evidencias/backend/).
 - API con PostgreSQL 16 real: creación, 422, cambio de estado, borrado y persistencia tras `docker compose down` sin `-v`. Ver [docs/evidencias/backend/](docs/evidencias/backend/).
-- CI y publicación en GHCR del commit `641597c` de `main`: [run 47523073067](https://github.com/llilli123/incidentai/actions/runs/47523073067), con 23 pruebas en ese momento.
+- CI, publicación en GHCR y despliegue temporal con IA simulada del commit `7ebdadd`: [run 48921936377](https://github.com/llilli123/incidentai/actions/runs/48921936377), con 25 pruebas.
+- Release [`v1.0.0`](https://github.com/llilli123/incidentai/releases/tag/v1.0.0): commit `b8c1619`, anterior al job de despliegue temporal.
 - Inferencia real de Qwen, CRUD completo y caída/recuperación de la IA en local. Ver [docs/evidencias/m3/RESULTADOS.md](docs/evidencias/m3/RESULTADOS.md) y [docs/baseline-2.0.md](docs/baseline-2.0.md).
 
 Pendiente o no demostrado:
 
-- Despliegue automático: el job `deploy` se ha omitido porque no hay runner autorizado configurado.
-- CI del SHA final de la entrega y release `v1.0.0`.
+- Despliegue automático permanente: el job `deploy` se ha omitido porque no hay runner autorizado configurado. La prueba temporal de GitHub sí pasó, pero usa IA simulada.
+- Si se modifica la revisión de entrega, volver a verificar su CI y documentar su SHA. La etiqueta `v1.0.0` no incluye los cambios posteriores del pipeline.
 - Instalación limpia en un equipo distinto y aceptación visual completa del frontend.
 
 ## Ramas y control de cambios
@@ -178,7 +180,7 @@ Pendiente o no demostrado:
 - `develop`: integración.
 - Ramas de trabajo `feature/*`, que se integran en `develop` mediante Pull Request.
 
-Cada commit incluye el RFC correspondiente en el título y el enlace al RFC en el cuerpo:
+La regla del equipo exige incluir el RFC correspondiente en el título y su enlace en el cuerpo de cada commit nuevo. El historial contiene excepciones anteriores documentadas en el informe final:
 
 ```
 feat(backend): completar CRUD [RFC-006]
@@ -190,5 +192,5 @@ Documentación relacionada:
 
 - Propuestas de cambio en [docs/rfc/](docs/rfc/) y decisiones de arquitectura en [docs/adr/](docs/adr/).
 - Historial de versiones en [CHANGELOG.md](CHANGELOG.md).
-- Línea base actual en [docs/baseline-2.0.md](docs/baseline-2.0.md).
+- Líneas base en [docs/baselines.md](docs/baselines.md); LB-03 permanece pendiente de aprobación del equipo.
 - Guía de usuario en [docs/user-guide.md](docs/user-guide.md).
