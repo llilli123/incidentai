@@ -13,6 +13,8 @@ El [run 47523073067](https://github.com/llilli123/incidentai/actions/runs/475230
 
 Para `v1.0.0`, [CI y publicación](https://github.com/llilli123/incidentai/actions/runs/48917510101) pasaron con 25 pruebas; el job `deploy` fue omitido. Se probó localmente el despliegue de las imágenes del SHA, la interfaz, IA real con GPU y persistencia tras reiniciar PostgreSQL. Pendientes: instalación limpia en otro equipo, recuperación de una versión anterior y despliegue automático permanente. La aprobación de RFC y ADR no se presupone.
 
+**Evidencia posterior a la release:** el [run 48921410163](https://github.com/llilli123/incidentai/actions/runs/48921410163), commit `ce7358bc69eb6ac06daee55292c7b39f37041448`, aprobó CI con 25 pruebas, publicó las imágenes y ejecutó el despliegue temporal en un runner de GitHub. El job verificó CRUD y análisis con IA simulada; el `deploy` permanente se omitió. Este resultado corresponde a una revisión posterior y no modifica la etiqueta `v1.0.0`.
+
 ## Recuperación
 
 Seleccionar una revisión anterior compatible y sus imágenes por SHA; usar el archivo de entorno externo y el procedimiento de [despliegue](deployment.md). Conservar los volúmenes de PostgreSQL y Ollama. Antes de recuperar o migrar datos, verificar respaldos y compatibilidad del esquema; cambiar imágenes no restaura la base de datos. Comprobar salud de la web, API, base de datos y modelo; registrar el resultado.
