@@ -3,6 +3,15 @@ set -euo pipefail
 : "${DEPLOY_ENV_FILE:?Indica ruta absoluta a .env en el runner}"
 : "${IMAGE_PREFIX:?Indica prefijo GHCR}"
 : "${IMAGE_TAG:?Indica SHA}"
+: "${APP_VERSION:?Indica la misma revision que IMAGE_TAG}"
+if [[ "$DEPLOY_ENV_FILE" != /* || ! -f "$DEPLOY_ENV_FILE" ]]; then
+  echo 'DEPLOY_ENV_FILE debe ser la ruta absoluta de un archivo existente.' >&2
+  exit 1
+fi
+if [[ "$APP_VERSION" != "$IMAGE_TAG" ]]; then
+  echo 'APP_VERSION debe coincidir con IMAGE_TAG.' >&2
+  exit 1
+fi
 files=(-f docker-compose.yml -f docker-compose.prod.yml)
 if [[ "${DEPLOY_GPU:-false}" == true ]]; then files+=(-f docker-compose.gpu.yml); fi
 compose=(docker compose --env-file "$DEPLOY_ENV_FILE" "${files[@]}")
